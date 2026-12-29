@@ -1,0 +1,15 @@
+{
+  "name": "rdk-plugin-workbuddy",
+  "version": "1.0.0",
+  "description": "Connect RDK boards, search the official knowledge base and run BPU object detection.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": "https://github.com/xuguosheng110/rdk-plugin-workbuddy",
+  "scripts": {
+    "test": "node scripts/validate.mjs",
+    "sync-core": "node scripts/sync-core.mjs"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+.env*
+*.local.json
+*.log
+*.pem
+*.key
+.DS_Store
+.verify-reports/
+*.tgz

@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "rdk-hardware": {
+      "command": "node",
+      "args": [
+        "${CODEBUDDY_PLUGIN_ROOT}/server/dist/index.mjs"
+      ],
+      "x-workbuddy": {
+        "displayName": {
+          "zh": "RDK 本地硬件",
+          "en": "RDK Hardware"
+        },
+        "description": {
+          "zh": "发现与连接 RDK，查询官方知识库，执行板端开发与 BPU 目标检测。",
+          "en": "Connect RDK boards, search the official knowledge base and run BPU object detection."
+        },
+        "icon": "./icon.svg",
+        "auth": {
+          "type": "none"
+        }
+      }
+    },
+    "rdk-knowledge": {
+      "type": "http",
+      "url": "https://rdk.d-robotics.cc/mcp",
+      "x-workbuddy": {
+        "displayName": {
+          "zh": "RDK 知识库",
+          "en": "RDK Knowledge"
+        },
+        "description": {
+          "zh": "检索官方文档与技能，只读免登录。",
+          "en": "Search public manuals and skill summaries without signing in."
+        },
+        "icon": "./icon.svg",
+        "auth": {
+          "type": "none"
+        }
+      }
+    }
+  }
+}

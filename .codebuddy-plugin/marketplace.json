@@ -1,0 +1,14 @@
+{
+  "name": "rdk-plugins",
+  "owner": {
+    "name": "RDK Plugin Contributors"
+  },
+  "plugins": [
+    {
+      "name": "rdk-hardware-agent",
+      "source": "./",
+      "version": "1.0.0",
+      "description": "发现与连接 RDK，查询官方知识库，执行板端开发与 BPU 目标检测。"
+    }
+  ]
+}
