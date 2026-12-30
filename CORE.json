@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/xuguosheng110/rdk-hardware-mcp",
-  "commit": "db02f54d226fe73ac925d6d3939b852940f24c33",
+  "commit": "b50df81ab00a0f0c48e4a831a2953c4876e7afc2",
   "version": "1.0.0",
   "source": "dist/rdk-hardware-mcp.mjs",
   "entry": "server/dist/index.mjs",
-  "sha256": "239ddbde02963feab2d0ec29f99e5104de092dfd61e07bcf7389aab7330c4da9",
+  "sha256": "27f9c1400515895e7e89bd15ac5af1c169768e36157718ef3910a2073268e1b8",
   "noticesSha256": "c768e738a5e798277baacf36feeccead2a48a72a45540f0213f5c0774a164e88"
 }
