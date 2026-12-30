@@ -2,6 +2,12 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 和 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.0.1](https://github.com/xuguosheng110/rdk-plugin-workbuddy/releases/tag/v1.0.1) - 2026-12-30
+
+- 限制发现子进程和名称解析时间，改进 Linux USB 直连、串口芯片和权限识别。
+- 保留原串口错误码并提示原因，乱码时给出速率建议。Linux 过滤不可移动盘和属性不明的介质。
+- Linux x86_64 普通用户实测无参发现、串口登录提示、空刷写列表、SSH 到 X5 离线推理和知识服务。未做 Linux USB 直连实板、GUI 对话、真实写盘、配网、Windows 或 Linux ARM64 开发机验收。
+
 ## [1.0.0](https://github.com/xuguosheng110/rdk-plugin-workbuddy/releases/tag/v1.0.0) - 2026-12-30
 
 ### 新增

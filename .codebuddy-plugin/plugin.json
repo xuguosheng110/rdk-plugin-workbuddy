@@ -1,6 +1,6 @@
 {
   "name": "rdk-hardware-agent",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "发现与连接 RDK，查询官方知识库，执行板端开发与 BPU 目标检测。",
   "author": {
     "name": "RDK Plugin Contributors"

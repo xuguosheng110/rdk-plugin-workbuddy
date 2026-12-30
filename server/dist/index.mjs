@@ -8310,9 +8310,9 @@ var require_crypto = __commonJS({
         this._iv[0] = 1;
         const payloadEnc = createCipheriv("chacha20", this._encKeyMain, this._iv).update(packet.slice(4));
         this._onWrite(payloadEnc);
-        let mac2;
+        let mac3;
         if (poly1305Supported) {
-          mac2 = createMac("poly1305", polyKey).update(pktLenEnc).update(payloadEnc).final();
+          mac3 = createMac("poly1305", polyKey).update(pktLenEnc).update(payloadEnc).final();
         } else {
           poly1305_auth(
             POLY1305_RESULT_MALLOC,
@@ -8322,8 +8322,8 @@ var require_crypto = __commonJS({
             payloadEnc.length,
             polyKey
           );
-          mac2 = Buffer.allocUnsafe(16);
-          mac2.set(
+          mac3 = Buffer.allocUnsafe(16);
+          mac3.set(
             new Uint8Array(
               POLY1305_WASM_MODULE.HEAPU8.buffer,
               POLY1305_RESULT_MALLOC,
@@ -8332,7 +8332,7 @@ var require_crypto = __commonJS({
             0
           );
         }
-        this._onWrite(mac2);
+        this._onWrite(mac3);
         this.outSeqno = this.outSeqno + 1 >>> 0;
       }
     };
@@ -8500,7 +8500,7 @@ var require_crypto = __commonJS({
       encrypt(packet) {
         if (this._dead)
           return;
-        let mac2;
+        let mac3;
         if (this._macETM) {
           const lenBytes = new Uint8Array(packet.buffer, packet.byteOffset, 4);
           const encrypted = this._cipherInstance.update(
@@ -8512,20 +8512,20 @@ var require_crypto = __commonJS({
           );
           this._onWrite(lenBytes);
           this._onWrite(encrypted);
-          mac2 = createHmac2(this._macSSLName, this._macKey);
+          mac3 = createHmac2(this._macSSLName, this._macKey);
           writeUInt32BE(BUF_INT, this.outSeqno, 0);
-          mac2.update(BUF_INT);
-          mac2.update(lenBytes);
-          mac2.update(encrypted);
+          mac3.update(BUF_INT);
+          mac3.update(lenBytes);
+          mac3.update(encrypted);
         } else {
           const encrypted = this._cipherInstance.update(packet);
           this._onWrite(encrypted);
-          mac2 = createHmac2(this._macSSLName, this._macKey);
+          mac3 = createHmac2(this._macSSLName, this._macKey);
           writeUInt32BE(BUF_INT, this.outSeqno, 0);
-          mac2.update(BUF_INT);
-          mac2.update(packet);
+          mac3.update(BUF_INT);
+          mac3.update(packet);
         }
-        let digest2 = mac2.digest();
+        let digest2 = mac3.digest();
         if (digest2.length > this._macActualLen)
           digest2 = digest2.slice(0, this._macActualLen);
         this._onWrite(digest2);
@@ -10481,7 +10481,7 @@ var require_nacl_fast = __commonJS({
         this.h[8] = h8;
         this.h[9] = h9;
       };
-      poly1305.prototype.finish = function(mac2, macpos) {
+      poly1305.prototype.finish = function(mac3, macpos) {
         var g = new Uint16Array(10);
         var c, mask, f, i;
         if (this.leftover) {
@@ -10532,22 +10532,22 @@ var require_nacl_fast = __commonJS({
           f = (this.h[i] + this.pad[i] | 0) + (f >>> 16) | 0;
           this.h[i] = f & 65535;
         }
-        mac2[macpos + 0] = this.h[0] >>> 0 & 255;
-        mac2[macpos + 1] = this.h[0] >>> 8 & 255;
-        mac2[macpos + 2] = this.h[1] >>> 0 & 255;
-        mac2[macpos + 3] = this.h[1] >>> 8 & 255;
-        mac2[macpos + 4] = this.h[2] >>> 0 & 255;
-        mac2[macpos + 5] = this.h[2] >>> 8 & 255;
-        mac2[macpos + 6] = this.h[3] >>> 0 & 255;
-        mac2[macpos + 7] = this.h[3] >>> 8 & 255;
-        mac2[macpos + 8] = this.h[4] >>> 0 & 255;
-        mac2[macpos + 9] = this.h[4] >>> 8 & 255;
-        mac2[macpos + 10] = this.h[5] >>> 0 & 255;
-        mac2[macpos + 11] = this.h[5] >>> 8 & 255;
-        mac2[macpos + 12] = this.h[6] >>> 0 & 255;
-        mac2[macpos + 13] = this.h[6] >>> 8 & 255;
-        mac2[macpos + 14] = this.h[7] >>> 0 & 255;
-        mac2[macpos + 15] = this.h[7] >>> 8 & 255;
+        mac3[macpos + 0] = this.h[0] >>> 0 & 255;
+        mac3[macpos + 1] = this.h[0] >>> 8 & 255;
+        mac3[macpos + 2] = this.h[1] >>> 0 & 255;
+        mac3[macpos + 3] = this.h[1] >>> 8 & 255;
+        mac3[macpos + 4] = this.h[2] >>> 0 & 255;
+        mac3[macpos + 5] = this.h[2] >>> 8 & 255;
+        mac3[macpos + 6] = this.h[3] >>> 0 & 255;
+        mac3[macpos + 7] = this.h[3] >>> 8 & 255;
+        mac3[macpos + 8] = this.h[4] >>> 0 & 255;
+        mac3[macpos + 9] = this.h[4] >>> 8 & 255;
+        mac3[macpos + 10] = this.h[5] >>> 0 & 255;
+        mac3[macpos + 11] = this.h[5] >>> 8 & 255;
+        mac3[macpos + 12] = this.h[6] >>> 0 & 255;
+        mac3[macpos + 13] = this.h[6] >>> 8 & 255;
+        mac3[macpos + 14] = this.h[7] >>> 0 & 255;
+        mac3[macpos + 15] = this.h[7] >>> 8 & 255;
       };
       poly1305.prototype.update = function(m, mpos, bytes) {
         var i, want;
@@ -14239,7 +14239,7 @@ ${formatted}-----END ${type} KEY-----`;
         const type = m[1];
         const comment = m[3];
         const pubBlob = Buffer.from(m[4], "base64");
-        const mac2 = m[6];
+        const mac3 = m[6];
         const typeLen = type.length;
         const cipherNameLen = cipherName.length;
         const commentLen = Buffer.byteLength(comment);
@@ -14263,7 +14263,7 @@ ${formatted}-----END ${type} KEY-----`;
           "sha1",
           createHash4("sha1").update("putty-private-key-file-mac-key").update(passphrase).digest()
         ).update(macData).digest("hex");
-        if (calcMAC !== mac2) {
+        if (calcMAC !== mac3) {
           if (encrypted) {
             return new Error(
               "PPK private key integrity check failed -- bad passphrase?"
@@ -26228,9 +26228,99 @@ async function first(d, { mode = "auto", local_output_dir = ".", preview_port = 
   }
 }
 
+// src/discovery.mjs
+import { spawn } from "node:child_process";
+import net2 from "node:net";
+var win = process.platform === "win32";
+var mac = process.platform === "darwin";
+function budget(timeout) {
+  const end = performance.now() + Math.min(2100, 2 * timeout);
+  const remaining = () => Math.max(0, Math.ceil(end - performance.now()));
+  function native(cmd, args, limit = timeout) {
+    const ms = Math.min(limit, remaining());
+    if (!ms) return Promise.resolve("");
+    return new Promise((resolve) => {
+      const child = spawn(cmd, args, {
+        detached: !win,
+        stdio: ["ignore", "pipe", "ignore"],
+        windowsHide: true
+      });
+      let output = "";
+      function stop() {
+        if (child.pid)
+          try {
+            if (win) child.kill("SIGKILL");
+            else process.kill(-child.pid, "SIGKILL");
+          } catch {
+          }
+        child.stdout.destroy();
+      }
+      const timer = setTimeout(stop, ms);
+      child.stdout.setEncoding("utf8").on("data", (chunk) => {
+        output += chunk;
+        if (output.length > 4194304) stop();
+      }).on("error", stop);
+      child.on("error", () => {
+      }).once("close", () => {
+        clearTimeout(timer);
+        resolve(output);
+      });
+    });
+  }
+  const ps2 = (script) => native("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script]);
+  async function resolve4(name) {
+    if (!/^[a-z0-9_][\w.-]{0,252}$/i.test(name)) return;
+    const parse2 = (text) => text.split(/\s+/).find((v) => net2.isIPv4(v));
+    if (mac) return parse2(await native("dscacheutil", ["-q", "host", "-a", "name", name]));
+    if (win)
+      return parse2(
+        await ps2(
+          "Resolve-DnsName -Type A -Name '" + name + "' | Select-Object -ExpandProperty IPAddress"
+        )
+      );
+    if (/\.local\.?$/i.test(name)) {
+      const ip = parse2(
+        await native("avahi-resolve-host-name", ["-4", name], Math.min(400, timeout))
+      );
+      if (ip) return ip;
+    }
+    return parse2(await native("getent", ["ahostsv4", name]));
+  }
+  return { native, ps: ps2, remaining, resolve4 };
+}
+async function mdns({ native, ps: ps2, resolve4 }) {
+  const names2 = /* @__PURE__ */ new Set([
+    "rdk.local",
+    "rdkx5.local",
+    "rdkx3.local",
+    "rdks100.local",
+    "rdks600.local"
+  ]);
+  const listing = mac ? await native("dns-sd", ["-Z", "_ssh._tcp", "local."]) : win ? await ps2(
+    "Resolve-DnsName -Name _ssh._tcp.local -Type PTR -ErrorAction SilentlyContinue | Select-Object -ExpandProperty NameHost"
+  ) : await native("avahi-browse", ["-rtp", "_ssh._tcp"]);
+  const hits = /* @__PURE__ */ new Map();
+  for (const line of listing.split(/\r?\n/)) {
+    const [flag, , family, , type, , name, ip] = line.split(";");
+    if (flag === "=" && family === "IPv4" && type === "_ssh._tcp" && name && net2.isIPv4(ip))
+      hits.set(name.replace(/\.$/, ""), ip);
+    for (const match of line.match(/[\w-]+\.local\b/gi) || []) names2.add(match);
+  }
+  const queue = [...names2].filter((n) => !hits.has(n));
+  await Promise.all(
+    Array.from({ length: 8 }, async () => {
+      while (queue.length) {
+        const name = queue.shift(), host = await resolve4(name);
+        if (host) hits.set(name, host);
+      }
+    })
+  );
+  return [...hits].map(([name, host]) => ({ name, host }));
+}
+
 // src/usb.mjs
 import os3 from "node:os";
-import net2 from "node:net";
+import net3 from "node:net";
 import fs4 from "node:fs/promises";
 import path4 from "node:path";
 var chips = /* @__PURE__ */ new Map([
@@ -26256,7 +26346,7 @@ function macDevices(roots) {
   for (const root of roots) walk(root);
   return { serial: serial2, ethernet };
 }
-async function registry() {
+async function registry(native = budget(1500).native) {
   const script = `
 import json, plistlib, subprocess
 keys=('idVendor','idProduct','USB Vendor Name','USB Product Name','IOCalloutDevice','BSD Name')
@@ -26267,11 +26357,7 @@ data=subprocess.check_output(['/usr/sbin/ioreg','-a','-l','-r','-c','IOUSBHostDe
 print(json.dumps([extract(x) for x in plistlib.loads(data)]))
 `;
   try {
-    return macDevices(
-      JSON.parse(
-        (await runFile("python3", ["-I", "-c", script], { timeout: 4500, maxBuffer: 4194304 })).stdout
-      )
-    );
+    return macDevices(JSON.parse(await native("python3", ["-I", "-c", script])));
   } catch {
     return macDevices([]);
   }
@@ -26291,15 +26377,15 @@ function macLinks(map, ports2) {
   return links;
 }
 var canonical = (s) => new URL("http://[" + s + "]/").hostname.slice(1, -1);
-function neighbors(text, iface, own) {
+function neighbors(text, iface, own, scoped = false) {
   const omit = new Set(own.map((x) => canonical(x.split("%")[0]))), out = /* @__PURE__ */ new Set();
   for (const line of text.split(/\r?\n/)) {
-    const echo = line.match(/bytes from (\S+%[\w.-]+)[:,] /i);
+    const echo = line.match(/bytes from (\S+)[:,] /i);
     const [first2, ...cols] = (echo ? echo[1] : line.trim()).split(/\s+/);
     const [ip, zone] = first2.split("%");
-    if (!net2.isIPv6(ip) || !/^fe[89ab]/i.test(ip) || /incomplete|failed/i.test(line)) continue;
+    if (!net3.isIPv6(ip) || !/^fe[89ab]/i.test(ip) || /incomplete|failed/i.test(line)) continue;
     if (zone && zone !== iface) continue;
-    const device2 = cols[0] === "dev" ? cols[1] : cols[1] || zone;
+    const device2 = cols[0] === "dev" ? cols[1] : zone || (scoped && (echo || cols[0] === "lladdr") ? iface : cols[1]);
     if (device2 !== iface) continue;
     const addr = canonical(ip);
     if (!omit.has(addr)) out.add(addr + "%" + iface);
@@ -26326,25 +26412,59 @@ function diagnose(interfaces, probes, platform = process.platform) {
   };
 }
 var read = async (file2) => (await fs4.readFile(file2, "utf8").catch(() => "")).trim();
-async function linuxLinks() {
-  const links = [];
-  for (const device2 of await fs4.readdir("/sys/class/net")) {
-    const root = "/sys/class/net/" + device2;
-    const real = await fs4.realpath(root + "/device").catch(() => "");
-    if (!/\/usb\d+\//.test(real)) continue;
-    const parent = path4.dirname(real);
-    const vendor = await read(parent + "/manufacturer"), product = await read(parent + "/product");
-    const driver = path4.basename(await fs4.realpath(root + "/device/driver").catch(() => ""));
-    const label = [vendor, product, driver, device2].join(" ");
-    if (brand.test(label) || legacy.test(label))
-      links.push({
-        device: device2,
-        name: product || device2,
-        vendor,
-        product,
-        active: await read(root + "/carrier") === "1",
-        direct: brand.test(label) || /^usb\d+$/.test(device2)
-      });
+async function ancestor(start) {
+  let dir = await fs4.realpath(start + "/device").catch(() => null);
+  while (dir && dir !== path4.dirname(dir)) {
+    const [vid, pid] = await Promise.all(["idVendor", "idProduct"].map((k) => read(dir + "/" + k)));
+    if ([vid, pid].every((v) => /^[a-f\d]{4}$/i.test(v)))
+      return {
+        vid: parseInt(vid, 16),
+        pid: parseInt(pid, 16),
+        vendor: await read(dir + "/manufacturer"),
+        product: await read(dir + "/product")
+      };
+    dir = path4.dirname(dir);
+  }
+}
+var dialout = 'Check the device group. For dialout run sudo usermod -aG dialout "$(id -un)", then log out and log in again or reconnect SSH and restart the client.';
+async function permissions(port2) {
+  return fs4.access(port2, fs4.constants.R_OK | fs4.constants.W_OK).then(
+    () => true,
+    () => false
+  );
+}
+async function linuxPorts(root = "") {
+  const dev = root + "/dev", byId = dev + "/serial/by-id", fallback = /* @__PURE__ */ new Map();
+  for (const id of await fs4.readdir(byId).catch(() => [])) {
+    const target = await fs4.realpath(byId + "/" + id).catch(() => null);
+    const chip = /ch34|wch|1a86/i.test(id) ? "CH340" : /ftdi|0403/i.test(id) ? "FTDI" : /cp210|silicon.labs|10c4/i.test(id) ? "CP2102" : /pl2303|prolific|067b/i.test(id) ? "PL2303" : null;
+    if (chip && target) fallback.set(target, chip);
+  }
+  const names2 = (await fs4.readdir(dev)).filter((x) => /^tty(USB|ACM)\d+$/.test(x));
+  return Promise.all(
+    names2.map(async (name) => {
+      const port2 = dev + "/" + name, usb = await ancestor(root + "/sys/class/tty/" + name);
+      const accessible = await permissions(port2);
+      const chip_hint = chips.get(usb?.vid) ?? fallback.get(await fs4.realpath(port2).catch(() => null)) ?? null;
+      return { port: port2, chip_hint, accessible, ...!accessible ? { permission_hint: dialout } : {} };
+    })
+  );
+}
+async function linuxLinks(root = "") {
+  const base = root + "/sys/class/net", links = [];
+  for (const device2 of await fs4.readdir(base).catch(() => [])) {
+    const dir = base + "/" + device2, usb = await ancestor(dir);
+    if (!usb) continue;
+    const driver = path4.basename(await fs4.realpath(dir + "/device/driver").catch(() => ""));
+    if (!(usb.vid === 1317 && usb.pid === 42146) && !brand.test([usb.vendor, usb.product, driver].join(" ")))
+      continue;
+    links.push({
+      ...usb,
+      device: device2,
+      name: usb.product || device2,
+      active: await read(dir + "/carrier") === "1",
+      direct: true
+    });
   }
   return links;
 }
@@ -26366,16 +26486,19 @@ async function winLinks(ps2) {
     ] : [];
   });
 }
-async function usbDiscovery(timeout, native2, ps2, probe) {
-  const mac2 = process.platform === "darwin", win2 = process.platform === "win32";
-  const links = mac2 ? macLinks((await registry()).ethernet, await native2("networksetup", ["-listallhardwareports"])) : win2 ? await winLinks(ps2) : await linuxLinks();
+async function usbDiscovery(timeout, native, ps2, probe) {
+  const mac3 = process.platform === "darwin", win3 = process.platform === "win32";
+  const links = mac3 ? macLinks(
+    (await registry(native)).ethernet,
+    await native("networksetup", ["-listallhardwareports"])
+  ) : win3 ? await winLinks(ps2) : await linuxLinks();
   const addresses = os3.networkInterfaces(), probes = [];
   await Promise.all(
     links.map(async (link) => {
       const { device: device2 } = link;
-      const rows = addresses[win2 ? link.name : device2] || [];
+      const rows = addresses[win3 ? link.name : device2] || [];
       link.host_ipv4 = rows.filter((x) => x.family === "IPv4").map((x) => x.address);
-      if (mac2) link.active = /status:\s*active\b/.test(await native2("ifconfig", [device2]));
+      if (mac3) link.active = /status:\s*active\b/.test(await native("ifconfig", [device2]));
       if (!link.active || link.direct === false || !/^[\w.-]+$/.test(device2) || device2.startsWith("-"))
         return;
       const check = async (host, family, source) => probes.push({
@@ -26387,24 +26510,31 @@ async function usbDiscovery(timeout, native2, ps2, probe) {
         const source = link.host_ipv4.find((x) => x.startsWith(prefix));
         const target = prefix + "10";
         if (!source || link.host_ipv4.includes(target)) continue;
-        const route = mac2 ? await native2("route", ["-n", "get", target]) : win2 ? await ps2(
+        const route = mac3 ? await native("route", ["-n", "get", target]) : win3 ? await ps2(
           "(Find-NetRoute -RemoteIPAddress " + target + ").InterfaceIndex | Select-Object -First 1"
-        ) : await native2("ip", ["route", "get", target]);
-        const via = win2 ? route.trim() : route.match(/(?:interface:|\bdev)\s+(\S+)/)?.[1];
+        ) : await native("ip", ["route", "get", target]);
+        const via = win3 ? route.trim() : route.match(/(?:interface:|\bdev)\s+(\S+)/)?.[1];
         if (via === device2) await check(target, 4, source);
       }
       const own = rows.filter((x) => x.family === "IPv6").map((x) => x.address);
       if (!own.some((x) => /^fe[89ab]/i.test(x))) return;
       const wait = Math.min(1200, timeout);
       let echo = "";
-      if (mac2)
-        echo = await native2("ping6", ["-n", "-c", "2", "-i", "2", "-I", device2, "ff02::1"], wait);
-      else if (win2) await native2("ping.exe", ["-6", "-n", "1", "ff02::1%" + device2], wait);
-      else await native2("ping", ["-6", "-c", "1", "-I", device2, "ff02::1"], wait);
-      const listing = mac2 ? await native2("ndp", ["-an"], wait) : win2 ? await ps2(
+      if (mac3)
+        echo = await native("ping6", ["-n", "-c", "2", "-i", "2", "-I", device2, "ff02::1"], wait);
+      else if (win3) await native("ping.exe", ["-6", "-n", "1", "ff02::1%" + device2], wait);
+      else
+        echo = await native(
+          "ping",
+          ["-6", "-n", "-c", "2", "-i", "2", "-I", device2, "ff02::1%" + device2],
+          wait
+        );
+      const listing = mac3 ? await native("ndp", ["-an"], wait) : win3 ? await ps2(
         "Get-NetNeighbor -AddressFamily IPv6 -InterfaceIndex " + device2 + ' | Where-Object {$_.State -notmatch "Incomplete|Unreachable"} | ForEach-Object {$_.IPAddress + " dev " + $_.InterfaceIndex}'
-      ) : await native2("ip", ["-6", "neigh", "show", "dev", device2], wait);
-      await Promise.all(neighbors(listing + "\n" + echo, device2, own).map((host) => check(host, 6)));
+      ) : await native("ip", ["-6", "neigh", "show", "dev", device2], wait);
+      await Promise.all(
+        neighbors(listing + "\n" + echo, device2, own, !win3 && !mac3).map((host) => check(host, 6))
+      );
     })
   );
   return diagnose(links, probes);
@@ -26412,7 +26542,14 @@ async function usbDiscovery(timeout, native2, ps2, probe) {
 
 // src/serial.mjs
 var posixSerial = String.raw`
+import errno
+def error(kind, value, tb):
+    code = getattr(value,'errno',None)
+    if code in (errno.EAGAIN,errno.EWOULDBLOCK): code=errno.EBUSY
+    print('RDK_ERROR='+errno.errorcode.get(code,'OTHER'), file=sys.stderr)
+
 import fcntl, os, select, stat, struct, sys, termios as t, time
+sys.excepthook=error
 port, rate, duration = sys.argv[1:]
 baud = int(rate)
 payload = sys.stdin.buffer.read()
@@ -26461,38 +26598,35 @@ finally:
 `;
 
 // src/local.mjs
-import net3 from "node:net";
-import dns from "node:dns/promises";
+import net4 from "node:net";
 import fs5 from "node:fs/promises";
-import { setTimeout as sleep2 } from "node:timers/promises";
-import { spawn } from "node:child_process";
-var win = process.platform === "win32";
-var mac = process.platform === "darwin";
-async function native(cmd, args, timeout = 1500) {
-  try {
-    return (await runFile(cmd, args, { timeout })).stdout;
-  } catch (e) {
-    return e.stdout || "";
-  }
-}
-var powershell = (script) => native("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], 5e3);
+import { spawn as spawn2 } from "node:child_process";
+var win2 = process.platform === "win32";
+var mac2 = process.platform === "darwin";
 function portInfo(value, chips2, platform = process.platform) {
-  const win2 = platform === "win32", mac2 = platform === "darwin";
-  const port2 = win2 ? value.match(/\bCOM\d+\b/i)?.[0] : "/dev/" + value;
-  if (!port2 || !win2 && !(mac2 ? /^cu\.(usb|SLAB|wch)/i : /^tty(USB|ACM)\d+$/).test(value))
+  const win3 = platform === "win32", mac3 = platform === "darwin";
+  const port2 = win3 ? value.match(/\bCOM\d+\b/i)?.[0] : "/dev/" + value;
+  if (!port2 || !win3 && !(mac3 ? /^cu\.(usb|SLAB|wch)/i : /^tty(USB|ACM)\d+$/).test(value))
     return [];
   const chip = /ch34|wch/i.test(value) ? "CH340" : /cp210|slab/i.test(value) ? "CP2102" : /ftdi|usbserial/i.test(value) ? "FTDI" : null;
   return [{ port: port2, chip_hint: chips2?.get(port2) ?? chip }];
 }
-async function ports() {
-  const chips2 = mac ? (await registry()).serial : void 0;
-  return (win ? (await powershell(
+async function ports({ native, ps: powershell } = budget(1500)) {
+  if (process.platform === "linux") return linuxPorts();
+  const chips2 = mac2 ? (await registry(native)).serial : void 0;
+  const rows = (win2 ? (await powershell(
     'Get-CimInstance Win32_PnPEntity | Where-Object {$_.Name -match "COM[0-9]+"} | Select-Object -ExpandProperty Name'
   )).split(/\r?\n/) : await fs5.readdir("/dev")).flatMap((value) => portInfo(value, chips2));
+  return Promise.all(
+    rows.map(async (row) => ({
+      ...row,
+      accessible: await permissions(win2 ? "\\\\.\\" + row.port : row.port)
+    }))
+  );
 }
 function probe22(host, timeout = 700, port2 = 22, localAddress) {
   return new Promise((resolve) => {
-    const s = net3.createConnection({ host, port: port2, localAddress });
+    const s = net4.createConnection({ host, port: port2, localAddress });
     const timer = setTimeout(() => done(false), timeout);
     function done(open) {
       clearTimeout(timer);
@@ -26505,7 +26639,7 @@ function probe22(host, timeout = 700, port2 = 22, localAddress) {
 function subnetHosts(cidr) {
   const [address, bits, ...extra] = cidr.split("/");
   const octets = address.split(".").map(Number);
-  if (!net3.isIPv4(address) || !/^2[4-9]$|^3[0-2]$/.test(bits) || extra.length || !(octets[0] === 10 || octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31 || octets[0] === 192 && octets[1] === 168))
+  if (!net4.isIPv4(address) || !/^2[4-9]$|^3[0-2]$/.test(bits) || extra.length || !(octets[0] === 10 || octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31 || octets[0] === 192 && octets[1] === 168))
     fail("ERR_ARGUMENT", "Use an authorized private IPv4 /24 to /32 subnet");
   const count = 2 ** (32 - Number(bits)), start = Math.floor(octets[3] / count) * count;
   return Array.from(
@@ -26513,46 +26647,33 @@ function subnetHosts(cidr) {
     (_, i) => [...octets.slice(0, 3), start + i].join(".")
   ).slice(count > 2 ? 1 : 0, count > 2 ? -1 : void 0);
 }
-async function mdns(timeout) {
-  const names2 = /* @__PURE__ */ new Set([
-    "rdk.local",
-    "rdkx5.local",
-    "rdkx3.local",
-    "rdks100.local",
-    "rdks600.local"
-  ]);
-  const listing = mac ? await native("dns-sd", ["-Z", "_ssh._tcp", "local."], timeout) : win ? await powershell(
-    "Resolve-DnsName -Name _ssh._tcp.local -Type PTR -ErrorAction SilentlyContinue | Select-Object -ExpandProperty NameHost"
-  ) : await native("avahi-browse", ["-rtp", "_ssh._tcp"], timeout);
-  for (const name of listing.match(/[\w-]+\.local\b/gi) || []) names2.add(name);
-  const hits = await Promise.all(
-    [...names2].map(async (name) => {
-      const addr = await Promise.race([
-        dns.lookup(name, { family: 4 }).catch(() => null),
-        sleep2(timeout, null, { ref: false })
-      ]);
-      if (addr) return { name, host: addr.address };
-    })
-  );
-  return hits.filter(Boolean);
-}
 async function discover({ channels = ["profiles", "serial", "usb", "wifi"], subnet, timeout_ms: timeout_ms2 = 1200 }, context = {}) {
-  const result = {};
+  const result = {}, tasks = [], tools2 = budget(timeout_ms2);
+  const probe = async (host, timeout, port2 = 22, localAddress) => {
+    const ip = net4.isIP(host) ? host : await tools2.resolve4(host);
+    const ms = Math.min(timeout, tools2.remaining());
+    if (!ip || !ms) return { host, port: port2, open: false };
+    return { ...await probe22(ip, ms, port2, localAddress), host };
+  };
   if (channels.includes("profiles")) {
     const saved = context.profiles ?? profiles();
-    result.profiles = await Promise.all(
-      saved.map(async (p) => ({
-        alias: p.alias,
-        ...await probe22(p.lan_ip || p.host, timeout_ms2, p.port ?? 22)
-      }))
+    tasks.push(
+      Promise.all(
+        saved.map(async (p) => ({
+          alias: p.alias,
+          ...await probe(p.lan_ip || p.host, timeout_ms2, p.port ?? 22)
+        }))
+      ).then((rows) => result.profiles = rows)
     );
   }
-  if (channels.includes("serial")) result.serial = await ports();
-  if (channels.includes("usb")) {
-    result.usb = await usbDiscovery(timeout_ms2, native, powershell, probe22);
-  }
+  if (channels.includes("serial")) tasks.push(ports(tools2).then((rows) => result.serial = rows));
+  if (channels.includes("usb"))
+    tasks.push(
+      usbDiscovery(timeout_ms2, tools2.native, tools2.ps, probe).then((rows) => result.usb = rows)
+    );
+  if (channels.includes("wifi")) tasks.push(mdns(tools2).then((rows) => result.mdns = rows));
+  await Promise.all(tasks);
   if (channels.includes("wifi")) {
-    result.mdns = await mdns(timeout_ms2);
     if (subnet) {
       const queue = subnetHosts(subnet), found = [];
       await Promise.all(
@@ -26571,19 +26692,22 @@ async function discover({ channels = ["profiles", "serial", "usb", "wifi"], subn
 async function serialIO(port2, baud, payload, duration, raw = false) {
   const script = "$ErrorActionPreference='Stop';$p=New-Object System.IO.Ports.SerialPort('" + port2 + "'," + baud + ");try{$p.Open();$s=[Console]::In.ReadToEnd();if($s){$p.DiscardInBuffer();$p.Write($s)};Start-Sleep -Milliseconds " + duration + ";[Console]::Write($p.ReadExisting())}finally{$p.Close()}";
   return new Promise((resolve, reject) => {
-    const p = win ? spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
+    const p = win2 ? spawn2("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
       timeout: duration + 4e3
-    }) : spawn("python3", ["-I", "-c", posixSerial, port2, String(baud), String(duration)], {
+    }) : spawn2("python3", ["-I", "-c", posixSerial, port2, String(baud), String(duration)], {
       timeout: duration + 4e3
     });
     let data = Buffer.alloc(0);
     p.stdout.on("data", (chunk) => {
       data = Buffer.concat([data, chunk]).subarray(-1048576);
     });
-    p.stderr.resume();
+    let reason;
+    p.stderr.setEncoding("utf8").on("data", (chunk) => {
+      reason = chunk.match(/RDK_ERROR=(EACCES|EBUSY|ENOENT)/)?.[1] ?? reason;
+    });
     p.on("error", reject).on(
       "close",
-      (code) => code === 0 ? resolve(raw ? data : data.toString()) : reject(Error())
+      (code) => code === 0 ? resolve(raw ? data : data.toString()) : reject(Object.assign(Error(), { code: reason }))
     );
     p.stdin.on("error", reject);
     p.stdin.end(payload);
@@ -26595,7 +26719,8 @@ async function serial({ port: port2, baudrate = 115200, command: command2, captu
     if (/[\r\n]/.test(command2)) fail("ERR_ARGUMENT", "Single line only");
   }
   try {
-    if (!(await available()).some((p) => p.port === port2)) throw Error();
+    const entry = (await available()).find((p) => p.port === port2);
+    if (!entry) throw Object.assign(Error(), { code: "ENOENT" });
     const received = await io(
       port2,
       baudrate,
@@ -26606,7 +26731,7 @@ async function serial({ port: port2, baudrate = 115200, command: command2, captu
     const output = received.toString();
     const login_prompt = /(?:\blogin:|登录[：:])\s*$/i.test(output);
     const password_prompt = /(?:\bpassword:|密码[：:])\s*$/i.test(output);
-    return {
+    const result = {
       output: redact(output),
       received_bytes: Buffer.byteLength(received),
       login_prompt,
@@ -26614,7 +26739,17 @@ async function serial({ port: port2, baudrate = 115200, command: command2, captu
       prompt_type: login_prompt ? "login" : password_prompt ? "password" : /[$#>]\s*$/.test(output) ? "shell" : "none",
       expected_login_missing: !!expect_login && !login_prompt
     };
-  } catch {
+    if (result.received_bytes > 0 && result.prompt_type === "none" && (output.match(/\uFFFD/g)?.length ?? 0) / Array.from(output).length >= 0.3)
+      result.baudrate_hint = "Check baud rate: X5 typically 115200, X3/S100/S600 typically 921600. Verify idle state before switching. Listen passively first. Never replay commands, passwords or repeated CR.";
+    return result;
+  } catch (e) {
+    const fixes = {
+      EACCES: process.platform === "linux" ? dialout : "Check read/write permissions for the current user.",
+      EBUSY: "Close the owning serial terminal after confirming it is idle, then rediscover.",
+      ENOENT: "Check the cable and driver, then rediscover the port."
+    };
+    if (Object.hasOwn(fixes, e.code))
+      fail("ERR_SERIAL_OPEN_FAILED", e.code + ": " + fixes[e.code], { reason: e.code });
     fail("ERR_SERIAL_OPEN_FAILED", "Check device and serial permissions");
   }
 }
@@ -30891,7 +31026,7 @@ function linuxTargets(disks, root) {
   if (!/^\/dev\/[\w.-]+$/.test(root) || !disks.some((d) => tree(d).some((n) => n.path === root && n.mountpoints?.includes("/"))))
     return [];
   return disks.flatMap((d) => {
-    if (!/^\/dev\/(sd[a-z]+|mmcblk\d+)$/.test(d.path) || d.type !== "disk" || ![true, 1].includes(d.rm) && d.tran !== "usb" || ![false, 0].includes(d.ro) || !d.serial?.trim() || disks.filter((x) => x.serial === d.serial).length !== 1)
+    if (!/^\/dev\/(sd[a-z]+|mmcblk\d+)$/.test(d.path) || d.type !== "disk" || ![true, 1].includes(d.rm) || ![false, 0].includes(d.ro) || !d.serial?.trim() || disks.filter((x) => x.serial === d.serial).length !== 1)
       return [];
     if (tree(d).some(
       (n) => !["disk", "part"].includes(n.type) || n.path === root || !Array.isArray(n.mountpoints) || n.mountpoints.some(mounted)
@@ -30905,7 +31040,10 @@ function winTargets(disks) {
   return disks.filter(
     (d) => d.BusType === "USB" && d.IsSystem === false && d.IsBoot === false && d.IsReadOnly === false && d.IsOffline === false && d.Safe === true && Number.isInteger(d.Number) && d.Number >= 0 && d.SerialNumber?.trim() && d.UniqueId && disks.filter((x) => x.UniqueId === d.UniqueId).length === 1
   ).map(
-    (d) => summary("\\\\.\\PhysicalDrive" + d.Number, d.FriendlyName, d.Size, [d.UniqueId, d.SerialNumber])
+    (d) => summary("\\\\.\\PhysicalDrive" + d.Number, d.FriendlyName, d.Size, [
+      d.UniqueId,
+      d.SerialNumber
+    ])
   ).filter(Boolean);
 }
 function macTarget(d, root) {
@@ -31080,8 +31218,8 @@ function flashService(adapter = disks_exports, now = Date.now, load = image) {
       const disk = await current();
       const sign = (expiry2, nonce2) => createHmac("sha256", key).update(JSON.stringify([disk, sha, expiry2, nonce2, !!dry_run, eject2])).digest();
       for (const [id, t] of pending) if (t <= now()) pending.delete(id);
-      const [nonce, mac2, ...rest] = (confirm_token || "").split("."), expiry = pending.get(nonce);
-      if (!expiry || rest.length || !/^[0-9a-f]{64}$/.test(mac2) || !timingSafeEqual(sign(expiry, nonce), Buffer.from(mac2, "hex"))) {
+      const [nonce, mac3, ...rest] = (confirm_token || "").split("."), expiry = pending.get(nonce);
+      if (!expiry || rest.length || !/^[0-9a-f]{64}$/.test(mac3) || !timingSafeEqual(sign(expiry, nonce), Buffer.from(mac3, "hex"))) {
         const id = randomBytes(16).toString("hex"), until = now() + 9e4;
         pending.set(id, until);
         fail("ERR_CONFIRM_TOKEN_REQUIRED", "Obtain explicit user approval before repeating", {
@@ -31178,7 +31316,7 @@ async function knowledge(send = fetch) {
   const info = await rpc2("initialize", {
     protocolVersion: "2025-03-26",
     capabilities: {},
-    clientInfo: { name: "rdk-hardware-mcp", version: "1.0.0" }
+    clientInfo: { name: "rdk-hardware-mcp", version: "1.0.1" }
   });
   headers["mcp-protocol-version"] = info.protocolVersion;
   await rpc2("notifications/initialized", {}, true);
@@ -31265,7 +31403,7 @@ async function rpc(message) {
       result = {
         protocolVersion: versions.includes(params?.protocolVersion) ? params.protocolVersion : versions[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "rdk-hardware-mcp", version: "1.0.0" }
+        serverInfo: { name: "rdk-hardware-mcp", version: "1.0.1" }
       };
       break;
     case "ping":

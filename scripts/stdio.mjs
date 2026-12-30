@@ -44,7 +44,7 @@ export class Stdio {
     this.ready = this.request('initialize', {
       protocolVersion: '2025-03-26',
       capabilities: {},
-      clientInfo: { name: 'rdk-plugin', version: '1.0.0' },
+      clientInfo: { name: 'rdk-plugin', version: '1.0.1' },
     }).then((info) => {
       if (!info.capabilities.tools) throw Error('Missing tools')
       proc.stdin.write(

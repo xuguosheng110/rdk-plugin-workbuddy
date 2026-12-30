@@ -29,6 +29,10 @@
 
 在隔离市场保留隐藏清单，检查 enabledPlugins、插件解析目录、4 个技能、2 项 MCP 和双语显示。独立加载结果与 GUI 实际调用分别记录。
 
+## Linux 首用回归
+
+Linux x86_64 普通用户实测无参发现、串口登录提示、空刷写列表、SSH 到 X5 离线推理和知识服务。未做 Linux USB 直连实板、GUI 对话、真实写盘、配网、Windows 或 Linux ARM64 开发机验收。Linux Claude Code 2.1.296 验证目录、插件与市场清单、本地安装、四个技能、双 MCP 连接及 PreToolUse 注册。按清单单独调用入口和 Hook，未做模型对话。 在全新 HOME 核对四通道冷启动和退出均不超过 3 秒。保留 dialout 加组前后及重新登录结果，检查 accessible、baudrate_hint 与提示停止条件。串口参数与安全切换见[使用手册](USER_GUIDE.md)。
+
 ## SemVer 与核心锁定
 
 破坏协议、权限语义或兼容性的变化升主版本，兼容新增升次版本，兼容修复升补丁。同步包版本、清单、市场、断言、变更记录和发布资产名称。先冻结核心源码、构建和许可，测试后确定完整提交。按该提交锁定五仓 `CORE.json` 的 repository、version、commit、source、entry、sha256 和 noticesSha256，并更新 `scripts/check.mjs` 的独立断言。插件内禁止手工改写构建文件。核心仓本身不使用 CORE.json。
@@ -44,17 +48,17 @@ npm test
 
 ## Release Checklist
 
-- [ ] 每仓用干净 checkout、Node 22、Python 3。核心先 `npm ci --registry=https://registry.npmmirror.com`，再 `npm test`，确认构建与 Git 一致。插件无需 npm install。六仓原始基线 120/120（41 + 4×18 + 7），本版拆分 DSH 联网和本地用例后应为 121 项。外部知识服务网络不可达、429 或 5xx 时单列 SKIP，恢复后复验。TLS、协议、版本、清单或本地断言异常仍失败。
-- [ ] 核对 6 份核心 SHA256 `27f9c1400515895e7e89bd15ac5af1c169768e36157718ef3910a2073268e1b8`，比对许可摘要。复测 Hook 正反例、agy strict 目录和 ZIP、DSH Cordis 注册与清理。按授权抽检板端与宿主，写明实际覆盖、时间、未验证项，禁止为发布自动触发真机操作。
+- [ ] 每仓用干净 checkout、Node 22、Python 3。核心先 `npm ci --registry=https://registry.npmmirror.com`，再 `npm test`，确认构建与 Git 一致。插件无需 npm install。六仓本版应通过 129 项（49 + 4×18 + 8），本地跳过 0 项。外部知识服务网络不可达、429 或 5xx 时单列 SKIP，恢复后复验。TLS、协议、版本、清单或本地断言异常仍失败。
+- [ ] 核对 6 份核心 SHA256 `ee2a9e8ed0d52440ba8775c38b06d2694563cff736f9eb919e3bed26dd291dd0`，比对许可摘要。复测 Hook 正反例、agy strict 目录和 ZIP、DSH Cordis 注册与清理。按授权抽检板端与宿主，写明实际覆盖、时间、未验证项，禁止为发布自动触发真机操作。
 - [ ] `python3 scripts/audit.py` 扫描追踪文件，另查历史、提交和标签身份、日志、说明及解包后全部文件。仅用 GitHub noreply。执行 `git diff --check`，核对目标 origin 和干净 main，确认远端无同名 Tag 或 Release。
-- [ ] 在本仓根目录打包。以下为 v1.0.0 的复现命令，发布新版本时统一替换版本号，已存在的版本不得重发。
+- [ ] 在本仓根目录打包。以下为 v1.0.1 的复现命令，发布新版本时统一替换版本号，已存在的版本不得重发。
 
 ```sh
 set -e
 out=$(mktemp -d)
-git archive --format=zip -o "$out/rdk-plugin-workbuddy-v1.0.0.zip" HEAD
-unzip -t "$out/rdk-plugin-workbuddy-v1.0.0.zip"
-(cd "$out" && shasum -a 256 rdk-plugin-workbuddy-v1.0.0.zip > SHA256SUMS.txt && shasum -a 256 -c SHA256SUMS.txt)
+git archive --format=zip -o "$out/rdk-plugin-workbuddy-v1.0.1.zip" HEAD
+unzip -t "$out/rdk-plugin-workbuddy-v1.0.1.zip"
+(cd "$out" && shasum -a 256 rdk-plugin-workbuddy-v1.0.1.zip > SHA256SUMS.txt && shasum -a 256 -c SHA256SUMS.txt)
 ```
 
 - [ ] 解包到新空目录，核对隐藏清单、权限、`server/dist/index.mjs` 的散列及四份技能，按手册实际验证启动。将审过的中文说明放在 `$out/notes.md`。先完成核心发布，再发插件。以下命令只用于尚未发布且已获授权的新版本，逐步执行，任一步失败即停。
@@ -67,14 +71,14 @@ gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)"
 - [ ] 单独核实远端 main SHA 和 CI 成功，pending 不能放行。再次核对身份、版本与审批，禁止覆盖既有标签。附注标签须复查 tagger 和目标。
 
 ```sh
-git tag -a v1.0.0 -m 'Release v1.0.0'
-git show --no-patch v1.0.0
-git push origin refs/tags/v1.0.0
-gh release create v1.0.0 --verify-tag --title 'WorkBuddy 的 RDK 硬件插件 v1.0.0' --notes-file "$out/notes.md" "$out/rdk-plugin-workbuddy-v1.0.0.zip" "$out/SHA256SUMS.txt"
+git tag -a v1.0.1 -m 'Release v1.0.1'
+git show --no-patch v1.0.1
+git push origin refs/tags/v1.0.1
+gh release create v1.0.1 --verify-tag --title 'WorkBuddy 的 RDK 硬件插件 v1.0.1' --notes-file "$out/notes.md" "$out/rdk-plugin-workbuddy-v1.0.1.zip" "$out/SHA256SUMS.txt"
 download=$(mktemp -d)
-gh release download v1.0.0 --dir "$download"
+gh release download v1.0.1 --dir "$download"
 (cd "$download" && shasum -a 256 -c SHA256SUMS.txt)
-git ls-remote origin refs/heads/main 'refs/tags/v1.0.0*'
+git ls-remote origin refs/heads/main 'refs/tags/v1.0.1*'
 ```
 
 - [ ] 核对 PUBLIC、正式 Release 页、远端 main 与附注标签解引用提交、重新下载的资产名和内容，并再次比对包内核心。仅发布 GitHub Release，不向 npm 发布。回滚用上一个已验包，修复发新版本。

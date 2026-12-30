@@ -1,23 +1,23 @@
 # WorkBuddy 的 RDK 硬件插件使用手册
 
-[首页](../README.md) · [版本记录](../CHANGELOG.md) · [下载 v1.0.0](https://github.com/xuguosheng110/rdk-plugin-workbuddy/releases/tag/v1.0.0)
+[首页](../README.md) · [版本记录](../CHANGELOG.md) · [下载 v1.0.1](https://github.com/xuguosheng110/rdk-plugin-workbuddy/releases/tag/v1.0.1)
 
 ## 安装和启用
 
-Node.js >=22。WorkBuddy 5.13.2 · 已安装，应用内置无窗口扫描识别 4 个技能和 2 项 MCP，按安装配置独立验证 11+7。未走 GUI 聊天。版本是实际验证点，其他版本须自行核实兼容性。备份前先停下本次任务与转发。把将改动的配置、市场来源、插件版本及启用状态保存到权限受限的仓外目录，恢复前只比较相关条目，保留后续变更和凭据。已配置同名服务或市场时先核对来源，避免重复安装。
+Node.js >=22。Linux WorkBuddy 5.5.6 内置扫描器识别 4 份技能、2 项 MCP，展开后单独运行入口。macOS WorkBuddy 5.13.2 · 已安装，应用内置无窗口扫描识别 4 个技能和 2 项 MCP，按安装配置独立验证 11+7。未走 GUI 聊天。版本是实际验证点，其他版本须自行核实兼容性。备份前先停下本次任务与转发。把将改动的配置、市场来源、插件版本及启用状态保存到权限受限的仓外目录，恢复前只比较相关条目，保留后续变更和凭据。已配置同名服务或市场时先核对来源，避免重复安装。
 
 **下载路径**。在空目录执行，校验应全部为 OK。也可改按[源码安装](../README.md)检出固定标签并测试，然后执行本节的启用步骤。
 
 ```sh
 set -e
-mkdir rdk-plugin-workbuddy-v1.0.0
-cd rdk-plugin-workbuddy-v1.0.0
-url=https://github.com/xuguosheng110/rdk-plugin-workbuddy/releases/download/v1.0.0
-for file in rdk-plugin-workbuddy-v1.0.0.zip SHA256SUMS.txt; do
+mkdir rdk-plugin-workbuddy-v1.0.1
+cd rdk-plugin-workbuddy-v1.0.1
+url=https://github.com/xuguosheng110/rdk-plugin-workbuddy/releases/download/v1.0.1
+for file in rdk-plugin-workbuddy-v1.0.1.zip SHA256SUMS.txt; do
   curl -fLsS "$url/$file" -o "$file"
 done
 shasum -a 256 -c SHA256SUMS.txt
-unzip -q rdk-plugin-workbuddy-v1.0.0.zip
+unzip -q rdk-plugin-workbuddy-v1.0.1.zip
 ```
 
 ```sh
@@ -38,12 +38,12 @@ test -f .codebuddy-plugin/marketplace.json && test -f .mcp.json && pwd
 
 |安装手册|实际验证范围|
 |---|---|
-|[RDK Hardware MCP](https://github.com/xuguosheng110/rdk-hardware-mcp/blob/v1.0.0/docs/USER_GUIDE.md)|Node.js 22.22.0 · 单文件独立启动，完成 stdio 与本机 HTTP 握手、工具枚举及受限调用。|
-|[Antigravity 的 RDK 硬件插件](https://github.com/xuguosheng110/rdk-plugin-antigravity/blob/v1.0.0/docs/USER_GUIDE.md)|Antigravity CLI 1.6.5 · 严格校验及安装列表通过，宿主缓存可见 11+7，独立启动入口验证。旧会话热更新未确认。|
-|[Claude Code 的 RDK 硬件插件](https://github.com/xuguosheng110/rdk-plugin-claude-code/blob/v1.0.0/docs/USER_GUIDE.md)|Claude Code 2.1.358 · 临时 CLI 验证过目录、清单和市场。本机未安装 Claude，未做真实会话加载。|
-|[Codex 的 RDK 硬件插件](https://github.com/xuguosheng110/rdk-plugin-codex/blob/v1.0.0/docs/USER_GUIDE.md)|Codex CLI 0.180.0 · 已安装并在 app-server 只读线程枚举 11+7，调用发现及 get_status。同名知识配置另按清单独立核实，未做模型推理。|
-|[DeepSeek Harness 的 RDK 硬件插件](https://github.com/xuguosheng110/rdk-plugin-dsh/blob/v1.0.0/docs/USER_GUIDE.md)|DSH 0.3.0-rc.5 · 独立 headless profile 实测 Cordis 4.2.1 注册与调用、提示组装，未验证桌面或 Web profile。|
-|[WorkBuddy 的 RDK 硬件插件](https://github.com/xuguosheng110/rdk-plugin-workbuddy/blob/v1.0.0/docs/USER_GUIDE.md)|WorkBuddy 5.13.2 · 已安装，应用内置无窗口扫描识别 4 个技能和 2 项 MCP，按安装配置独立验证 11+7。未走 GUI 聊天。|
+|[RDK Hardware MCP](https://github.com/xuguosheng110/rdk-hardware-mcp/blob/v1.0.1/docs/USER_GUIDE.md)|Node.js 22.22.0 · 单文件独立启动，完成 stdio 与本机 HTTP 握手、工具枚举及受限调用。|
+|[Antigravity 的 RDK 硬件插件](https://github.com/xuguosheng110/rdk-plugin-antigravity/blob/v1.0.1/docs/USER_GUIDE.md)|Antigravity CLI 1.6.5 · 严格校验及安装列表通过，宿主缓存可见 11+7，独立启动入口验证。旧会话热更新未确认。|
+|[Claude Code 的 RDK 硬件插件](https://github.com/xuguosheng110/rdk-plugin-claude-code/blob/v1.0.1/docs/USER_GUIDE.md)|Linux Claude Code 2.1.296 验证目录、插件与市场清单、本地安装、四个技能、双 MCP 连接及 PreToolUse 注册。按清单单独调用入口和 Hook，未做模型对话。|
+|[Codex 的 RDK 硬件插件](https://github.com/xuguosheng110/rdk-plugin-codex/blob/v1.0.1/docs/USER_GUIDE.md)|Linux Codex CLI 0.161.0 在隔离市场实装，app-server 原生发现 CH340 并调用 get_status。macOS Codex CLI 0.180.0 · 已安装并在 app-server 只读线程枚举 11+7，调用发现及 get_status。同名知识配置另按清单独立核实，未做模型推理。|
+|[DeepSeek Harness 的 RDK 硬件插件](https://github.com/xuguosheng110/rdk-plugin-dsh/blob/v1.0.1/docs/USER_GUIDE.md)|DSH 0.3.0-rc.5 · 独立 headless profile 实测 Cordis 4.2.1 注册与调用、提示组装，未验证桌面或 Web profile。|
+|[WorkBuddy 的 RDK 硬件插件](https://github.com/xuguosheng110/rdk-plugin-workbuddy/blob/v1.0.1/docs/USER_GUIDE.md)|Linux WorkBuddy 5.5.6 内置扫描器识别 4 份技能、2 项 MCP，展开后单独运行入口。macOS WorkBuddy 5.13.2 · 已安装，应用内置无窗口扫描识别 4 个技能和 2 项 MCP，按安装配置独立验证 11+7。未走 GUI 聊天。|
 
 ## 板卡与环境速查
 
@@ -57,7 +57,7 @@ test -f .codebuddy-plugin/marketplace.json && test -f .mcp.json && pwd
 |S100P|按该板版本与控制台配置确认|hbm_runtime，USB 预览及离线样图|
 |S600|常见 921600，按镜像确认|hbm_runtime，两种容量版本均为离线样图|
 
-串口工具统一默认 115200。表中其他速率仅供排查，不自动切换。六块板通过 SSH、指标、SFTP 往返、回环转发和 BPU 目标检测短测。USB 相机指板端视频输入，与开发机 USB 网络分开验证。X3、两块 S600 未取得相机帧，MIPI 预览、精度、长稳均未验收。开发机实测为 macOS arm64 和 Node 22.22.0，Linux x64/ARM64 与 Windows x64 硬件环境未实测。
+串口工具统一默认 115200。表中其他速率仅供排查，不自动切换。六块板通过 SSH、指标、SFTP 往返、回环转发和 BPU 目标检测短测。USB 相机指板端视频输入，与开发机 USB 网络分开验证。X3、两块 S600 未取得相机帧，MIPI 预览、精度、长稳均未验收。开发机原有 macOS arm64 短测。Linux x86_64 普通用户实测无参发现、串口登录提示、空刷写列表、SSH 到 X5 离线推理和知识服务。未做 Linux USB 直连实板、GUI 对话、真实写盘、配网、Windows 或 Linux ARM64 开发机验收。
 
 ## 先验收工具，再接设备
 
@@ -73,6 +73,16 @@ test -f .codebuddy-plugin/marketplace.json && test -f .mcp.json && pwd
 第一次只查工具清单。全新空配置下调用 `rdk_discover_devices`，传 `{"channels":["profiles"]}` 应得 `{"profiles":[]}`。已有配置会探测已保存主机端口，须先确认授权范围。调用 `get_status` 传 `{}`，基线版本为 0.4.1。可再用 `search_docs` 传 `{"query":"RDK X5 BPU","limit":2}`。只发公开关键词，技能检索不会安装软件。知识端异常时单独查 DNS、HTTPS、代理和版本，本地工具仍可独立检查。
 
 下面每行是工具名和 JSON 入参，供宿主逐次调用，不能整段交给 shell。示例主机名、端口名、用户名和句柄均为合成数据。请将 D、J、路径及端口换成本会话真实返回值，授权范围外停下。所有连接、任务和转发都依赖同一个服务进程。
+
+## Linux 普通用户首用
+
+先调用 `rdk_discover_devices {}`，默认并发检查 profiles、serial、usb、wifi。Wi-Fi 的 mDNS 结果见 `mdns`，空数组只表示本轮未取得地址。默认不扫网段。Linux 可选装 Avahi 工具，缺少时尝试 getent。仅在匹配的直连 USB 接口探测链路本地地址。
+
+Linux 串口的 `accessible` 表示当前用户读写检查结果，不保证设备空闲。先核对设备属组。若为 dialout 且无权限，请在普通用户的终端运行 `sudo usermod -aG dialout "$(id -un)"`。完全注销并重新登录，或新建独立 SSH 连接，执行 `id -nG` 确认，再重新启动客户端并发现。切勿以 sudo 启动整个 Agent 或强改设备权限。遇到 `ERR_SERIAL_OPEN_FAILED`，按 reason 处理。EACCES 查权限，EBUSY 查占用并在确认任务结束后关闭占用端，ENOENT 检查连接和驱动并重新枚举。Linux 的 `chip_hint` 仅供参考，1a86、0403、10c4、067b 分别提示 CH340、FTDI、CP2102、PL2303，具体型号以实物为准。
+
+X5 常用 115200，X3/S100/S600 常用 921600，先核对板卡和镜像的控制台设置。省略 command 和 wake 被动监听。仅当 `received_bytes` 大于零、替换字符占比高且 `prompt_type` 为 none 时返回 `baudrate_hint`。静默时也要检查供电、接线和端口。确认无占用、无引导或交互任务后才可切换速率重新监听。必要时仅在确认空闲后用 `wake:true` 唤醒一次，遇登录、密码或 shell 提示立即停止。禁止自动重放命令、密码或盲目重复回车。
+
+Linux 刷写列表要求可移动标记明确，仍会排除系统盘和异常挂载。USB 连接本身不足以判定可写。候选为空时停止。
 
 ## rdk-connect · 从 USB 闪连到 Wi-Fi
 
