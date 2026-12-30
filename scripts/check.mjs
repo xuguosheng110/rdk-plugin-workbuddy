@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { live } from './live-test.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync as read, existsSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -44,7 +45,7 @@ function fields(obj, keys) {
   for (const k of keys.split(' ')) assert(obj[k], k)
 }
 test('Pinned byte-for-byte core and notices', () => {
-  assert.equal(core.commit, 'b50df81ab00a0f0c48e4a831a2953c4876e7afc2')
+  assert.equal(core.commit, '32d89b37943db80745d44747c47ef676e2427f42')
   assert.equal(core.sha256, '27f9c1400515895e7e89bd15ac5af1c169768e36157718ef3910a2073268e1b8')
   for (const [file, source, expected] of [
     [entry, core.source, core.sha256],
@@ -170,11 +171,11 @@ test('Configured stdio initialize, eleven tools, read-only call and system disk 
   }
   assert.equal(client.child.exitCode, 0)
 })
-test('Live knowledge HTTP v0.4.1 and seven read-only tools', async () => {
+test('Live knowledge HTTP v0.4.1 and seven read-only tools', (t) => live(t, async () => {
   const { knowledge } = await import(pathToFileURL(entry))
   const k = await knowledge((_, opts) => fetch(endpoint, opts))
   assert.equal(k.info.serverInfo.version, '0.4.1')
   assert.deepEqual(k.tools.map((t) => t.name).sort(), kb.sort())
   const result = await k.get_status()
   assert.equal((result.structuredContent ?? JSON.parse(result.content[0].text)).version, '0.4.1')
-})
+}))
